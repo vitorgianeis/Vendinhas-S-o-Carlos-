@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vendinhas São Carlos</title>
+<style>
+:root{--bg:#faf7f2;--card:#fff;--tx:#222;--mut:#777;--ac:#c2410c;--acx:#fff;--bd:#e5ded3;--ok:#15803d;--rd:#b91c1c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17150f;--card:#221f17;--tx:#f1ece2;--mut:#a39b8a;--ac:#f97316;--acx:#1a1205;--bd:#3a3528;--ok:#4ade80;--rd:#f87171;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17150f;--card:#221f17;--tx:#f1ece2;--mut:#a39b8a;--ac:#f97316;--acx:#1a1205;--bd:#3a3528;--ok:#4ade80;--rd:#f87171;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:640px;margin:0 auto;padding:14px}
+h1{font-size:20px;margin:4px 0 12px}
+h2{font-size:16px;margin:0 0 8px}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tabs button{flex:1;padding:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;font-size:15px}
+.tabs button.on{background:var(--ac);color:var(--acx);border-color:var(--ac);font-weight:600}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:12px}
+input,select{width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font-size:16px}
+.row{display:flex;gap:8px;margin-bottom:8px}
+.row>*{flex:1}
+.row>.sm{flex:0 0 80px}
+button.b{padding:10px 14px;border:0;border-radius:8px;background:var(--ac);color:var(--acx);font-size:15px;font-weight:600}
+button.g{padding:8px 10px;border:1px solid var(--bd);border-radius:8px;background:transparent;color:var(--tx);font-size:14px}
+button.d{color:var(--rd)}
+.it{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--bd)}
+.it:first-of-type{border-top:0}
+.mut{color:var(--mut);font-size:14px}
+.tot{font-weight:700;font-size:18px;color:var(--ok)}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.big{display:flex;justify-content:space-between;align-items:center}
+.th{width:56px;height:56px;object-fit:cover;border-radius:8px;border:1px solid var(--bd);flex:0 0 auto}
+.pv{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.pv label{padding:10px;border:1px solid var(--bd);border-radius:8px;cursor:pointer;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.pc{position:relative;border:1px solid var(--bd);border-radius:12px;padding:8px;background:var(--bg);text-align:center;cursor:pointer;user-select:none}
+.pc.on{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
+.pc img{width:100%;height:84px;object-fit:cover;border-radius:8px;display:block;margin-bottom:6px}
+.pc .em{height:84px;display:flex;align-items:center;justify-content:center;font-size:34px;margin-bottom:6px}
+.pc .bd{position:absolute;top:12px;right:12px;background:var(--ac);color:var(--acx);border-radius:999px;min-width:26px;height:26px;padding:0 7px;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.pc.out{opacity:.45}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>🛒 Vendinhas São Carlos</h1>
+<div class="tabs">
+<button id="t1" class="on">Pedidos</button>
+<button id="t2">Produtos</button>
+</div>
+
+<section id="s1">
+<div class="card">
+<h2 id="ptitle">Novo pedido</h2>
+<input id="cli" placeholder="Nome do cliente" autocomplete="off">
+<input id="tel" type="tel" inputmode="tel" placeholder="WhatsApp do cliente com DDD (opcional)" autocomplete="off" style="margin-top:8px">
+<div class="mut" style="margin:8px 0 6px">Toque na caixinha para adicionar 1 unidade</div>
+<div id="grid" class="grid"></div>
+<div id="cart" style="margin-top:10px"></div>
+<div class="big"><span class="mut">Total do pedido</span><span class="tot" id="ctot">R$ 0,00</span></div>
+<div class="acts"><button class="b" id="save">Salvar pedido</button><button class="g" id="cancel" hidden>Cancelar edição</button></div>
+</div>
+
+<div class="card">
+<div class="big"><h2>Total geral</h2><span class="tot" id="gtot"></span></div>
+<div class="mut" id="gcount"></div>
+</div>
+<div id="orders"></div>
+<div class="card" id="sumbox" hidden>
+<h2>Separar por produto</h2>
+<div id="sum"></div>
+</div>
+</section>
+
+<section id="s2" hidden>
+<div class="card">
+<h2 id="prtitle">Novo produto</h2>
+<input id="pn" placeholder="Nome do produto" autocomplete="off" style="margin-bottom:8px">
+<input id="pp" placeholder="Valor (ex: 12,50)" inputmode="decimal" style="margin-bottom:8px">
+<input id="ps" type="number" min="0" inputmode="numeric" placeholder="Quantidade em estoque (padrão 1)" style="margin-bottom:8px">
+<div class="pv"><img id="pimg" class="th" alt="" hidden><label>📷 Tirar foto<input id="pf" type="file" accept="image/*" capture="environment" hidden></label><label>🖼️ Galeria<input id="pg" type="file" accept="image/*" hidden></label><button class="g d" id="prm" type="button" hidden>Remover foto</button></div>
+<div class="acts"><button class="b" id="psave">Salvar produto</button><button class="g" id="pcancel" hidden>Cancelar</button></div>
+</div>
+<div class="card"><div id="plist"></div></div>
+<div class="card">
+<h2>Catálogo para anunciar</h2>
+<div class="mut" style="margin-bottom:8px">Lista só com os produtos que ainda têm estoque.</div>
+<div class="acts" style="margin:0"><button class="b" id="catc">Copiar catálogo</button><button class="g" id="catw">Enviar no WhatsApp</button><button class="g" id="catf">📸 Catálogo com fotos</button></div>
+</div>
+<div class="card">
+<h2>Backup</h2>
+<div class="mut" style="margin-bottom:8px">Gere o backup e guarde o texto em um lugar seguro (ex.: anotações). Para restaurar, cole o texto na caixa e toque em Restaurar. Com muitas fotos o texto fica grande.</div>
+<textarea id="bk" rows="3" placeholder="O backup aparece aqui / cole aqui para restaurar" style="width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font-size:14px"></textarea>
+<div class="acts"><button class="b" id="bkg">Gerar e copiar backup</button><button class="g" id="bkr">Restaurar</button></div>
+</div>
+</section>
+</main>
+
+<script>
+(function(){
+var K='vendinhas-sao-carlos';
+var db={products:[],orders:[]};
+try{var raw=localStorage.getItem(K);if(raw){var p=JSON.parse(raw);if(p&&p.products&&p.orders)db=p;}}catch(e){}
+function persist(){try{localStorage.setItem(K,JSON.stringify(db));}catch(e){}}
+var $=function(i){return document.getElementById(i)};
+var money=function(n){return n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})};
+var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var uid=function(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)};
+var cart=[],editOrder=null,editProd=null;
+db.products.forEach(function(p){if(typeof p.stock!=='number')p.stock=1;});
+function origQty(id){if(!editOrder)return 0;var o=db.orders.filter(function(x){return x.id===editOrder})[0];if(!o)return 0;return o.items.filter(function(i){return i.pid===id}).reduce(function(s,i){return s+i.qty},0);}
+function cartQty(id){return cart.filter(function(i){return i.pid===id}).reduce(function(s,i){return s+i.qty},0);}
+function avail(p){return p.stock+origQty(p.id)-cartQty(p.id);}
+function stockAdj(items,sign){items.forEach(function(i){var p=db.products.filter(function(x){return x.id===i.pid})[0];if(p)p.stock=Math.max(0,p.stock+sign*i.qty);});}
+var photo='';
+function setPhoto(d){photo=d||'';$('pimg').hidden=!photo;if(photo)$('pimg').src=photo;$('prm').hidden=!photo;}
+function onFile(e){var f=e.target.files&&e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var s=Math.min(1,600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);setPhoto(c.toDataURL('image/jpeg',0.7));};im.src=r.result;};r.readAsDataURL(f);e.target.value='';}
+$('pf').onchange=onFile;$('pg').onchange=onFile;$('prm').onclick=function(){setPhoto('')};
+
+function tab(n){
+$('s1').hidden=n!==1;$('s2').hidden=n!==2;
+$('t1').className=n===1?'on':'';$('t2').className=n===2?'on':'';
+}
+$('t1').onclick=function(){tab(1)};
+$('t2').onclick=function(){tab(2)};
+
+/* PRODUTOS */
+function renderProducts(){
+var h='';
+db.products.forEach(function(p){
+h+='<div class="it"><div style="display:flex;gap:10px;align-items:center">'+(p.photo?'<img class="th" alt="" src="'+p.photo+'">':'')+'<div><b>'+esc(p.name)+'</b><div class="mut">'+money(p.price)+' · '+(p.stock>0?'Estoque: '+p.stock:'<span style="color:var(--rd)">Esgotado</span>')+'</div></div></div><div class="acts"><button class="g" data-ps="'+p.id+'">📤 Enviar</button><button class="g" data-pe="'+p.id+'">Editar</button><button class="g d" data-pd="'+p.id+'">Excluir</button></div></div>';
+});
+$('plist').innerHTML=h||'<div class="mut">Nenhum produto cadastrado ainda.</div>';
+renderGrid();
+}
+$('psave').onclick=function(){
+var name=$('pn').value.trim();
+var price=parseFloat($('pp').value.replace(/\./g,'').replace(',','.'));
+if(!name||isNaN(price)||price<0){alert('Preencha o nome e um valor válido.');return;}
+var stock=parseInt($('ps').value,10);if(isNaN(stock)||stock<0)stock=1;
+if(editProd){
+var p=db.products.filter(function(x){return x.id===editProd})[0];
+if(p){p.name=name;p.price=price;p.photo=photo;p.stock=stock;}
+}else db.products.push({id:uid(),name:name,price:price,photo:photo,stock:stock});
+resetProd();persist();renderProducts();
+};
+function resetProd(){editProd=null;setPhoto('');$('pn').value='';$('pp').value='';$('ps').value='';$('prtitle').textContent='Novo produto';$('pcancel').hidden=true;}
+$('pcancel').onclick=resetProd;
+$('plist').onclick=function(e){
+var t=e.target;
+if(t.dataset.ps){var sp=db.products.filter(function(x){return x.id===t.dataset.ps})[0];if(sp)shareProds([sp],'*'+sp.name+'* — '+money(sp.price)+(sp.stock>0?'':' (esgotado)'));}
+if(t.dataset.pe){
+var p=db.products.filter(function(x){return x.id===t.dataset.pe})[0];
+editProd=p.id;setPhoto(p.photo||'');$('pn').value=p.name;$('pp').value=String(p.price).replace('.',',');$('ps').value=p.stock;
+$('prtitle').textContent='Editar produto';$('pcancel').hidden=false;window.scrollTo(0,0);
+}
+if(t.dataset.pd&&confirm('Excluir este produto? Pedidos já salvos não mudam.')){
+db.products=db.products.filter(function(x){return x.id!==t.dataset.pd});
+persist();renderProducts();
+}
+};
+
+/* PEDIDOS */
+function cartTotal(items){return items.reduce(function(s,i){return s+i.price*i.qty},0)}
+function renderCart(){
+var h='';
+cart.forEach(function(i,k){
+h+='<div class="it"><div>'+i.qty+'x '+esc(i.name)+'<div class="mut">'+money(i.price*i.qty)+'</div></div><button class="g d" data-ci="'+k+'">Remover</button></div>';
+});
+$('cart').innerHTML=h;
+$('ctot').textContent=money(cartTotal(cart));
+renderGrid();
+}
+function renderGrid(){
+var h='';
+db.products.forEach(function(p){
+var it=cart.filter(function(i){return i.pid===p.id})[0],q=it?it.qty:0,av=avail(p);
+h+='<div class="pc'+(q?' on':'')+(av<=0?' out':'')+'" data-add="'+p.id+'">'+(q?'<span class="bd">'+q+'</span>':'')+(p.photo?'<img alt="" src="'+p.photo+'">':'<div class="em">🛍️</div>')+'<div><b>'+esc(p.name)+'</b></div><div class="mut">'+money(p.price)+'</div><div class="mut" style="'+(av>0?'':'color:var(--rd);font-weight:600')+'">'+(av>0?'Restam '+av:'Esgotado')+'</div>'+(q?'<button class="g" data-sub="'+p.id+'" style="margin-top:6px;width:100%">− Tirar 1</button>':'')+'</div>';
+});
+$('grid').innerHTML=h||'<div class="mut" style="grid-column:1/-1">Cadastre produtos na aba Produtos.</div>';
+}
+$('grid').onclick=function(e){
+var s=e.target.closest('[data-sub]');
+if(s){
+var id=s.dataset.sub;
+cart.forEach(function(i){if(i.pid===id)i.qty--;});
+cart=cart.filter(function(i){return i.qty>0});
+renderCart();return;
+}
+var c=e.target.closest('[data-add]');
+if(!c)return;
+var pid=c.dataset.add;
+var p=db.products.filter(function(x){return x.id===pid})[0];
+if(!p)return;
+if(avail(p)<=0){alert('Sem estoque de '+p.name+'.');return;}
+var ex=cart.filter(function(i){return i.pid===pid})[0];
+if(ex)ex.qty++;else cart.push({pid:pid,name:p.name,price:p.price,qty:1});
+renderCart();
+};
+$('cart').onclick=function(e){
+if(e.target.dataset.ci!==undefined){cart.splice(+e.target.dataset.ci,1);renderCart();}
+};
+function resetOrder(){editOrder=null;cart=[];$('cli').value='';$('tel').value='';$('ptitle').textContent='Novo pedido';$('save').textContent='Salvar pedido';$('cancel').hidden=true;renderCart();}
+$('cancel').onclick=resetOrder;
+$('save').onclick=function(){
+var c=$('cli').value.trim(),ph=$('tel').value.trim();
+if(!c||!cart.length){alert('Informe o cliente e adicione ao menos um item.');return;}
+if(editOrder){
+var o=db.orders.filter(function(x){return x.id===editOrder})[0];
+if(o){stockAdj(o.items,1);o.customer=c;o.phone=ph;o.items=cart.slice();stockAdj(cart,-1);}
+}else{db.orders.unshift({id:uid(),customer:c,phone:ph,items:cart.slice(),paid:false});stockAdj(cart,-1);}
+resetOrder();persist();renderProducts();renderOrders();
+};
+function orderText(o){
+var l=['*Pedido de '+o.customer+'*'];
+o.items.forEach(function(i){l.push(i.qty+'x '+i.name+' — '+money(i.price*i.qty))});
+l.push('*Total: '+money(cartTotal(o.items))+'*');
+return l.join('\n');
+}
+function renderOrders(){
+var h='',g=0,sum={};
+db.orders.forEach(function(o){
+var t=cartTotal(o.items);g+=t;
+o.items.forEach(function(i){sum[i.name]=(sum[i.name]||0)+i.qty});
+h+='<div class="card"><div class="big"><b>'+esc(o.customer)+(o.phone?' <span class="mut">'+esc(o.phone)+'</span>':'')+'</b><span class="tot">'+money(t)+'</span></div>';
+o.items.forEach(function(i){h+='<div class="mut">'+i.qty+'x '+esc(i.name)+' ('+money(i.price)+')</div>'});
+h+='<div class="acts"><button class="g" data-pg="'+o.id+'">'+(o.paid?'✅ Pago':'⏳ Pendente')+'</button>'
++'<button class="g" data-oc="'+o.id+'">Copiar</button>'
++'<button class="g" data-ow="'+o.id+'">WhatsApp</button>'
++'<button class="g" data-oe="'+o.id+'">Editar</button>'
++'<button class="g d" data-od="'+o.id+'">Excluir</button></div></div>';
+});
+$('orders').innerHTML=h||'<div class="card mut">Nenhum pedido ainda.</div>';
+$('gtot').textContent=money(g);
+var pago=db.orders.filter(function(o){return o.paid}).reduce(function(s,o){return s+cartTotal(o.items)},0);
+$('gcount').textContent=db.orders.length+' pedido(s) · recebido: '+money(pago)+' · a receber: '+money(g-pago);
+var s='',keys=Object.keys(sum);
+keys.forEach(function(k){s+='<div class="it"><span>'+esc(k)+'</span><b>'+sum[k]+'</b></div>'});
+$('sum').innerHTML=s;$('sumbox').hidden=!keys.length;
+}
+function copy(txt){
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){alert('Copiado!')},fb);}else fb();
+function fb(){var t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();try{document.execCommand('copy');alert('Copiado!');}catch(e){prompt('Copie o texto:',txt);}document.body.removeChild(t);}
+}
+$('orders').onclick=function(e){
+var d=e.target.dataset;
+var find=function(id){return db.orders.filter(function(x){return x.id===id})[0]};
+if(d.pg){var o=find(d.pg);o.paid=!o.paid;persist();renderOrders();}
+if(d.oc)copy(orderText(find(d.oc)));
+if(d.ow){var ow=find(d.ow),n=(ow.phone||'').replace(/\D/g,'').replace(/^0+/,'');if(n&&n.length<=11)n='55'+n;window.open('https://wa.me/'+n+'?text='+encodeURIComponent(orderText(ow)),'_blank');}
+if(d.oe){var o2=find(d.oe);editOrder=o2.id;cart=o2.items.map(function(i){return{pid:i.pid,name:i.name,price:i.price,qty:i.qty}});$('cli').value=o2.customer;$('tel').value=o2.phone||'';$('ptitle').textContent='Editar pedido';$('save').textContent='Atualizar pedido';$('cancel').hidden=false;renderCart();window.scrollTo(0,0);}
+if(d.od&&confirm('Excluir este pedido? Os itens voltam para o estoque.')){stockAdj(find(d.od).items,1);db.orders=db.orders.filter(function(x){return x.id!==d.od});persist();renderProducts();renderOrders();}
+};
+
+function catalog(){
+var av=db.products.filter(function(p){return p.stock>0});
+if(!av.length){alert('Nenhum produto com estoque.');return '';}
+var l=['*Vendinhas São Carlos* 🛒',''];
+av.forEach(function(p){l.push('• '+p.name+' — '+money(p.price)+(p.stock>1?' ('+p.stock+' disponíveis)':''))});
+l.push('','Me chama aqui para reservar o seu!');
+return l.join('\n');
+}
+$('catc').onclick=function(){var t=catalog();if(t)copy(t);};
+$('catw').onclick=function(){var t=catalog();if(t)window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');};
+function toFile(p){var a=p.photo.split(','),bin=atob(a[1]),n=bin.length,u=new Uint8Array(n);while(n--)u[n]=bin.charCodeAt(n);return new File([u],(p.name.replace(/[^\w]+/g,'_')||'produto')+'.jpg',{type:'image/jpeg'});}
+function shareProds(list,text){
+var files=list.filter(function(p){return p.photo}).map(toFile);
+var data={text:text};if(files.length)data.files=files;
+if(navigator.share&&(!files.length||(navigator.canShare&&navigator.canShare(data)))){navigator.share(data).catch(function(err){if(err&&err.name==='AbortError')return;alert('Não consegui abrir o compartilhamento aqui. Vou abrir o WhatsApp só com o texto.');window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank');});}
+else{alert('Este navegador não permite enviar a foto direto. Abra o sistema pelo Chrome (Android) ou Safari (iPhone), pelo endereço do seu site. Vou abrir o WhatsApp só com o texto.');window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank');}
+}
+$('catf').onclick=function(){var t=catalog();if(!t)return;shareProds(db.products.filter(function(p){return p.stock>0}).slice(0,10),t);};
+$('bkg').onclick=function(){var t=JSON.stringify(db);$('bk').value=t;copy(t);};
+$('bkr').onclick=function(){
+var t=$('bk').value.trim();
+if(!t){alert('Cole o backup na caixa primeiro.');return;}
+var d;try{d=JSON.parse(t);}catch(e){alert('Backup inválido.');return;}
+if(!d||!Array.isArray(d.products)||!Array.isArray(d.orders)){alert('Backup inválido.');return;}
+if(!confirm('Isso substitui todos os dados atuais. Continuar?'))return;
+db=d;db.products.forEach(function(p){if(typeof p.stock!=='number')p.stock=1;});
+persist();resetOrder();resetProd();renderProducts();renderOrders();$('bk').value='';alert('Backup restaurado!');
+};
+renderProducts();renderCart();renderOrders();
+})();
+</script>
+</body>
+</html>
